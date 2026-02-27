@@ -1,3 +1,9 @@
+roomeq (0.7.1) bookworm; urgency=medium
+
+  * Added missing python3-scipy dependency for FFT and signal processing
+
+ -- HiFiBerry <support@hifiberry.com>  Sat, 08 Feb 2026 14:00:00 +0000
+
 roomeq (0.7.0) bookworm; urgency=medium
 
   * Added room measurement API endpoint with concurrent protection
