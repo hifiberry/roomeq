@@ -12,3 +12,4 @@ src/c/fft-analyse usr/bin/
 src/c/record-sweep usr/bin/
 src/c/room-measure usr/bin/
 debian/signals/* usr/share/hifiberry/signals/
+debian/hifiberry-roomeq.nginx etc/nginx/hifiberry-api.d/

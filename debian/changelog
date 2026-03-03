@@ -1,3 +1,9 @@
+roomeq (0.7.2) stable; urgency=medium
+
+  * Add nginx include file for RoomEQ API proxy (/etc/nginx/hifiberry-api.d/)
+
+ -- HiFiBerry <support@hifiberry.com>  Sat, 28 Feb 2026 12:00:00 +0000
+
 roomeq (0.7.1) bookworm; urgency=medium
 
   * Added missing python3-scipy dependency for FFT and signal processing
