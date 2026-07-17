@@ -13,3 +13,4 @@ src/c/record-sweep usr/bin/
 src/c/room-measure usr/bin/
 debian/signals/* usr/share/hifiberry/signals/
 debian/hifiberry-roomeq.nginx etc/nginx/hifiberry-api.d/
+auth/roomeq.json etc/hifiberry/auth.d/
