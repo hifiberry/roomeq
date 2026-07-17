@@ -1,3 +1,13 @@
+roomeq (0.7.3) stable; urgency=medium
+
+  * Ship the auth-gateway classification manifest (etc/hifiberry/auth.d/roomeq.json):
+    device/microphone/preset reads and measurement status plus test-signal
+    generation are "ok"; starting a microphone recording and applying or
+    persisting room correction are "risky" and require authentication through
+    the gateway.
+
+ -- HiFiBerry <support@hifiberry.com>  Fri, 17 Jul 2026 12:00:00 +0000
+
 roomeq (0.7.2) stable; urgency=medium
 
   * Add nginx include file for RoomEQ API proxy (/etc/nginx/hifiberry-api.d/)
