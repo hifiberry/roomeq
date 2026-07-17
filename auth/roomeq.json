@@ -1,10 +1,17 @@
-{ "service":"roomeq", "match_prefix":"/api/roomeq", "default_tier":"risky", "rules":[
+{ "service":"roomeq", "match_prefix":"/api/roomeq", "default_tier":"risky",
+  "comment":"Reads, status polls and test-signal generation are ok. Starting a microphone recording (/audio/record/start) and measuring the room (/audio/room-measure) stay risky and fall through to the default - a network client must not silently record the room.",
+  "rules":[
   { "tier":"ok","methods":["GET"],"paths":[
     "/","/version","/config/fft-backend","/microphones","/microphones/raw",
-    "/audio/inputs","/audio/cards","/spl/measure","/audio/record/status/*","/audio/record/list",
-    "/audio/record/cleanup/status","/audio/room-measure/status","/audio/signals/list",
-    "/audio/play/status","/eq/presets/targets","/eq/presets/optimizers"] },
+    "/audio/inputs","/audio/cards","/spl/measure","/audio/noise/status",
+    "/audio/record/status/*","/audio/record/list","/audio/record/cleanup/status",
+    "/audio/room-measure/status","/audio/signals/list","/audio/play/status",
+    "/eq/presets/targets","/eq/presets/optimizers",
+    "/eq/optimize/status/*","/eq/optimize/result/*"] },
   { "tier":"ok","methods":["POST"],"paths":[
-    "/audio/analyze/fft-recording/*","/audio/generate/sweep","/audio/generate/noise",
-    "/audio/play/stop","/eq/optimize","/eq/usable-range"] },
+    "/audio/noise/start","/audio/noise/stop","/audio/noise/keep-playing",
+    "/audio/sweep/start","/audio/play/file","/signal/pink-noise/volume",
+    "/audio/generate/sweep","/audio/generate/noise","/audio/play/stop",
+    "/audio/analyze/fft-recording/*","/audio/analyze/fft-diff",
+    "/eq/optimize","/eq/optimize/start","/eq/optimize/cancel/*","/eq/usable-range"] },
   { "tier":"risky","methods":["*"],"paths":["/**"] } ]}

@@ -1,3 +1,15 @@
+roomeq (0.7.4) stable; urgency=medium
+
+  * auth manifest: align the "ok" paths with what the web UI actually calls.
+    The previous manifest listed /audio/generate/* and /audio/play/status, but
+    the client uses /audio/noise/*, /audio/sweep/*, /audio/play/file and the
+    /eq/optimize/{status,result,start,cancel} sub-paths, so signal generation
+    and status polls were falling through to risky and 401'ing once the gateway
+    is active. Microphone recording (/audio/record/start) and room measurement
+    (/audio/room-measure) intentionally remain risky.
+
+ -- HiFiBerry <support@hifiberry.com>  Fri, 17 Jul 2026 16:00:00 +0000
+
 roomeq (0.7.3) stable; urgency=medium
 
   * Ship the auth-gateway classification manifest (etc/hifiberry/auth.d/roomeq.json):
