@@ -1,0 +1,10 @@
+{ "service":"roomeq", "match_prefix":"/api/roomeq", "default_tier":"risky", "rules":[
+  { "tier":"ok","methods":["GET"],"paths":[
+    "/","/version","/config/fft-backend","/microphones","/microphones/raw",
+    "/audio/inputs","/audio/cards","/spl/measure","/audio/record/status/*","/audio/record/list",
+    "/audio/record/cleanup/status","/audio/room-measure/status","/audio/signals/list",
+    "/audio/play/status","/eq/presets/targets","/eq/presets/optimizers"] },
+  { "tier":"ok","methods":["POST"],"paths":[
+    "/audio/analyze/fft-recording/*","/audio/generate/sweep","/audio/generate/noise",
+    "/audio/play/stop","/eq/optimize","/eq/usable-range"] },
+  { "tier":"risky","methods":["*"],"paths":["/**"] } ]}
