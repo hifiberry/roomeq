@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      # The Rust project lives in src/rust (that's where Cargo.toml is),
+      # not at the repo root. The root also has a Python package
+      # (src/roomeq) and acoustic_test.py, but that's a hardware-driven
+      # measurement script, not a test suite, and there's no pytest
+      # config anywhere in the repo, so there is nothing to run there.
+      - name: cargo test
+        working-directory: src/rust
+        run: cargo test --verbose
