@@ -1,3 +1,22 @@
+roomeq (0.8.0) stable; urgency=medium
+
+  * Test signals reach the speakers again under PipeWire. roomeq runs as the
+    system user "roomeq", but PipeWire runs in the session of the player user
+    from /etc/hifiberry.user, with its sockets in that user's runtime
+    directory (mode 0700). roomeq-server now sets XDG_RUNTIME_DIR to that
+    directory, and the new roomeq-session-access user service grants roomeq
+    traversal (--x) of it each time the session starts. The postinst grants
+    it once for a session that is already running. Depends on acl.
+    record-sweep plays the sweep to ALSA "default" explicitly instead of
+    leaving the output driver to SoX.
+    hifiberry/hifiberry-os#680
+  * Restore /audio/noise/start, keep-playing, stop and status. The web UI's
+    level test calls them and got 404 since they were removed. keep-playing
+    now extends the sound itself: the noise is generated continuously until
+    the stop time instead of being a fixed-length buffer.
+
+ -- HiFiBerry <support@hifiberry.com>  Tue, 01 Dec 2026 12:00:00 +0000
+
 roomeq (0.7.4) stable; urgency=medium
 
   * auth manifest: align the "ok" paths with what the web UI actually calls.

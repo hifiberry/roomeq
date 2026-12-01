@@ -14,3 +14,5 @@ src/c/room-measure usr/bin/
 debian/signals/* usr/share/hifiberry/signals/
 debian/hifiberry-roomeq.nginx etc/nginx/hifiberry-api.d/
 auth/roomeq.json etc/hifiberry/auth.d/
+debian/session/roomeq-session-access usr/lib/roomeq/
+debian/session/roomeq-session-access.service usr/lib/systemd/user/

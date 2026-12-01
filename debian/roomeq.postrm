@@ -5,6 +5,8 @@ set -e
 
 case "$1" in
     purge)
+        deb-systemd-helper --user purge roomeq-session-access.service >/dev/null 2>&1 || true
+
         # Remove roomeq user when purging package
         if getent passwd roomeq > /dev/null; then
             deluser --quiet roomeq || true
@@ -14,7 +16,14 @@ case "$1" in
         rm -rf /var/lib/roomeq || true
         ;;
 
-    remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+    remove)
+        # Take back the access roomeq-session-access granted
+        for dir in /run/user/*; do
+            [ -d "$dir" ] && setfacl -x u:roomeq "$dir" 2>/dev/null || true
+        done
+        ;;
+
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
         ;;
 
     *)

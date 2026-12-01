@@ -1,0 +1,11 @@
+[Unit]
+Description=Let RoomEQ play test signals into this audio session
+Before=pipewire.service pipewire-pulse.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/roomeq/roomeq-session-access
+
+[Install]
+WantedBy=default.target
