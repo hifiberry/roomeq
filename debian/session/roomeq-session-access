@@ -1,0 +1,29 @@
+#!/bin/sh
+# Let the roomeq service reach the audio server in this user's session.
+#
+# roomeq runs as the system user "roomeq" and plays its test signals into the
+# PipeWire session of the player user named in /etc/hifiberry.user. The
+# sockets are in that user's runtime directory, which is mode 0700 and is
+# created anew each time the session starts, so the grant is made from the
+# session itself: the owner of a directory may change its ACL.
+#
+# Only traversal is granted (--x): roomeq can open the sockets by name but
+# cannot list or read the directory.
+set -e
+
+DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+PLAYER=""
+if [ -f /etc/hifiberry.user ]; then
+    PLAYER=$(grep -vE '^[[:space:]]*#|^[[:space:]]*$' /etc/hifiberry.user | head -1 | tr -d '[:space:]')
+fi
+if [ "$(id -un)" != "$PLAYER" ]; then
+    # Not the player session: roomeq has no business here.
+    exit 0
+fi
+
+if ! getent passwd roomeq >/dev/null; then
+    exit 0
+fi
+
+setfacl -m u:roomeq:--x "$DIR"

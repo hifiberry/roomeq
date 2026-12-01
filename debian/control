@@ -8,7 +8,7 @@ Homepage: https://github.com/hifiberry/roomeq
 
 Package: roomeq
 Architecture: any
-Depends: python3, python3-flask, python3-flask-cors, python3-numpy, python3-scipy, python3-alsaaudio, sox, alsa-utils, ${python3:Depends}, ${misc:Depends}
+Depends: python3, acl, python3-flask, python3-flask-cors, python3-numpy, python3-scipy, python3-alsaaudio, sox, libsox-fmt-alsa, alsa-utils, ${python3:Depends}, ${misc:Depends}
 Description: Room equalization REST API with high-performance Rust optimizer
  A comprehensive REST API for audio measurements including microphone
  detection, SPL measurement, signal generation, and advanced room EQ

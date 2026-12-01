@@ -53,6 +53,7 @@ echo "Using $FORMAT with $CHANNELS channels"
 sox -q -c 1 -n -r $SAMPLERATE -b 32 signal.wav synth 10 sine 20/20000 delay 1 
 sox -q -c 1 -n -r $SAMPLERATE -b 32 silence.wav trim 0 11 
 sox -M $FILES play.wav
-play -q play.wav 2>/dev/null &
+# ALSA "default" reaches the audio server (PipeWire via XDG_RUNTIME_DIR, or aas)
+sox -q play.wav -t alsa default 2>/dev/null &
 arecord --buffer-size=600000 -f $FORMAT -D $REC -c $CHANNELS -d 12 -r $SAMPLERATE -q raw.wav
 sox raw.wav -r $SAMPLERATE -c 1 -b 32 recording.wav

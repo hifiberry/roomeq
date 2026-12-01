@@ -18,6 +18,22 @@ case "$1" in
         # Create home directory with proper permissions
         mkdir -p /var/lib/roomeq
         chown roomeq:roomeq /var/lib/roomeq
+
+        # roomeq plays its test signals into the player user's audio session.
+        # roomeq-session-access grants it traversal of that user's runtime
+        # directory each time the session starts; grant it once now as well,
+        # so a running session works without a reboot.
+        deb-systemd-helper --user enable roomeq-session-access.service >/dev/null 2>&1 || true
+        HB_USER=""
+        if [ -f /etc/hifiberry.user ]; then
+            HB_USER=$(grep -vE '^[[:space:]]*#|^[[:space:]]*$' /etc/hifiberry.user | head -1 | tr -d '[:space:]')
+        fi
+        if [ -n "$HB_USER" ] && getent passwd "$HB_USER" >/dev/null 2>&1; then
+            HB_UID=$(id -u "$HB_USER")
+            if [ -d "/run/user/$HB_UID" ]; then
+                setfacl -m u:roomeq:--x "/run/user/$HB_UID" || true
+            fi
+        fi
         ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

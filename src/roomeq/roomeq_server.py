@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from flask import Flask, jsonify, request, abort, send_file
+from werkzeug.exceptions import HTTPException
 from flask_cors import CORS
 from typing import List, Dict, Any, Optional
 import logging
@@ -40,6 +41,7 @@ from .recording import (
 from .microphone import MicrophoneDetector, detect_microphones
 from .analysis import measure_spl
 from .signal_generator import SignalGenerator
+from .session import configure_session_environment
 from .rust_optimizer import optimize_with_rust_json, RustOptimizerError
 from .presets import list_target_curves, list_optimizer_presets
 
@@ -1955,7 +1957,115 @@ def get_playback_status():
     return jsonify(status)
 
 
-#!/ Removed deprecated legacy generator/player endpoints: /audio/sweep/start and /audio/noise/*
+# Noise for the level test. The web UI starts it, extends it while the
+# level test runs (keep-playing) and stops it. The noise is generated
+# continuously and ends when the stop time passes, so extending it really
+# extends the sound.
+@app.route("/audio/noise/start", methods=["POST"])
+def start_noise():
+    """Play white noise for `duration` seconds at `amplitude` (0.0-1.0)."""
+    global _signal_generator, _playback_state
+
+    duration = validate_float_param("duration", request.args.get("duration", "3.0"), 1.0, 60.0)
+    amplitude = validate_float_param("amplitude", request.args.get("amplitude", "0.5"), 0.0, 1.0)
+    device = request.args.get("device")
+
+    try:
+        if _signal_generator and _playback_state['active']:
+            _signal_generator.stop()
+            _playback_state['active'] = False
+
+        _signal_generator = SignalGenerator(device=device)
+        stop_time = datetime.now() + timedelta(seconds=duration)
+        _playback_state.update({
+            'active': True,
+            'stop_time': stop_time,
+            'amplitude': amplitude,
+            'device': device,
+            'signal_type': 'noise',
+            'start_freq': None,
+            'end_freq': None,
+            'sweeps': None,
+            'sweep_duration': None,
+            'total_duration': duration,
+            'filename': None,
+            'filepath': None,
+        })
+
+        if not _signal_generator.play_noise(duration=0, amplitude=amplitude):
+            _playback_state['active'] = False
+            abort(500, "Failed to start noise playback")
+
+        threading.Thread(target=_monitor_playback, daemon=True).start()
+        logger.info(f"Started noise playback for {duration} seconds at {amplitude*100:.0f}% amplitude")
+
+        return jsonify({
+            "status": "started",
+            "signal_type": "noise",
+            "duration": duration,
+            "amplitude": amplitude,
+            "device": device or "default",
+            "stop_time": stop_time.isoformat(),
+            "message": f"Noise playback started for {duration} seconds"
+        })
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error starting noise: {e}")
+        abort(500, f"Failed to start noise: {str(e)}")
+
+
+@app.route("/audio/noise/keep-playing", methods=["POST"])
+def keep_playing_noise():
+    """Let the current noise play on for `duration` more seconds from now."""
+    if not _playback_state['active'] or _playback_state['signal_type'] != 'noise':
+        abort(404, "No active noise playback to extend")
+
+    duration = validate_float_param("duration", request.args.get("duration", "3.0"), 1.0, 30.0)
+    new_stop_time = datetime.now() + timedelta(seconds=duration)
+    _playback_state['stop_time'] = new_stop_time
+    logger.debug(f"Extended noise playback by {duration} seconds")
+
+    return jsonify({
+        "status": "extended",
+        "duration": duration,
+        "new_stop_time": new_stop_time.isoformat(),
+        "message": f"Playback extended by {duration} seconds"
+    })
+
+
+@app.route("/audio/noise/stop", methods=["POST"])
+def stop_noise():
+    """Stop the noise now."""
+    global _signal_generator
+
+    if _signal_generator and _playback_state['active'] and _playback_state['signal_type'] == 'noise':
+        _signal_generator.stop()
+        _playback_state['active'] = False
+        _playback_state['stop_time'] = None
+        logger.info("Stopped noise playback")
+        return jsonify({"status": "stopped", "message": "Noise playback stopped"})
+
+    return jsonify({"status": "not_active", "message": "No active noise playback to stop"})
+
+
+@app.route("/audio/noise/status", methods=["GET"])
+def get_noise_status():
+    """Report whether noise is playing and how long it has left."""
+    active = _playback_state['active'] and _playback_state['signal_type'] == 'noise'
+    remaining = 0.0
+    if active and _playback_state['stop_time']:
+        remaining = max(0.0, (_playback_state['stop_time'] - datetime.now()).total_seconds())
+
+    return jsonify({
+        "active": active,
+        "signal_type": "noise",
+        "amplitude": _playback_state['amplitude'] if active else None,
+        "device": (_playback_state['device'] or "default") if active else None,
+        "remaining_seconds": round(remaining, 1),
+        "stop_time": _playback_state['stop_time'].isoformat() if active and _playback_state['stop_time'] else None
+    })
+
 
 
 # EQ Optimizer endpoints
@@ -2140,7 +2250,11 @@ def root():
                 "/audio/play/file": "Play audio file with repeats support",
                 "/audio/play/stop": "Stop audio playback",
                 "/audio/play/status": "Get playback status",
-                "/audio/signals/list": "List pre-created signals"
+                "/audio/signals/list": "List pre-created signals",
+                "/audio/noise/start": "Play white noise for the level test",
+                "/audio/noise/keep-playing": "Extend the level-test noise",
+                "/audio/noise/stop": "Stop the level-test noise",
+                "/audio/noise/status": "Get level-test noise status"
             },
             "recording": {
                 "/audio/record/start": "Start recording audio to WAV file in background",
@@ -2678,6 +2792,9 @@ def main():
     signal.signal(signal.SIGINT, recording_signal_handler)
     signal.signal(signal.SIGTERM, recording_signal_handler)
     
+    # Test signals go to the player user's audio session
+    configure_session_environment()
+
     # Start the cleanup timer
     start_cleanup_timer()
     

@@ -568,6 +568,45 @@ curl -X GET http://localhost:10315/audio/play/status
 
 For legacy signal types (noise/sine_sweep), additional fields may be included for backward compatibility.
 
+### Level-Test Noise
+
+The web UI's level test plays white noise while the user sets the volume. It
+starts the noise, calls `keep-playing` every few seconds while the test is
+open, and stops it when the user moves on. The noise ends by itself when the
+last extension runs out, so a closed browser tab does not leave it playing.
+
+#### `/audio/noise/start` [POST]
+Play white noise for `duration` seconds (1-60, default 3) at `amplitude`
+(0.0-1.0, default 0.5). An optional `device` selects the ALSA output; the
+default is `default`. Replaces any playback in progress.
+
+```bash
+curl -X POST "http://localhost:10315/audio/noise/start?duration=3&amplitude=0.3"
+```
+
+```json
+{
+  "status": "started",
+  "signal_type": "noise",
+  "duration": 3.0,
+  "amplitude": 0.3,
+  "device": "default",
+  "stop_time": "2026-12-01T15:30:45.123456",
+  "message": "Noise playback started for 3.0 seconds"
+}
+```
+
+#### `/audio/noise/keep-playing` [POST]
+Let the noise play on for `duration` more seconds from now (1-30, default 3).
+Returns 404 when no noise is playing.
+
+#### `/audio/noise/stop` [POST]
+Stop the noise. Returns `"status": "stopped"`, or `"not_active"` when none was
+playing.
+
+#### `/audio/noise/status` [GET]
+Returns `active`, `amplitude`, `device`, `remaining_seconds` and `stop_time`.
+
 ### Room Measurement
 
 #### `/audio/room-measure` [POST]
